@@ -38,8 +38,10 @@ class BelgeTesti(unittest.TestCase):
                 self.assertIn(ad, self.manuel)
 
     def test_yer_tutucu_ve_yollar(self):
-        self.assertIn("<REPO_ADRESI>", self.readme)
-        self.assertNotIn("github.com", self.readme.lower())  # yayın adresi henüz yok, uydurulmaz
+        self.assertNotIn("<REPO_ADRESI>", self.readme)
+        self.assertIn("tore-kurultay", self.readme)
+        depo = "https://github.com/" + "onder" + "samet97" + "/tore-kurultay"
+        self.assertIn(depo, self.readme)  # Önder'in verdiği tek GitHub adresi
 
     def test_belgelerdeki_komutlar_gercek_moduller(self):
         import importlib

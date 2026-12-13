@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "kurultay"
+name = "tore-kurultay"
 version = "0.21.0"
 description = "Yapay zeka ajanları için deterministik yürütme kalkanı ve yönetişim çekirdeği (AI Agent Execution Guardrail & Governance Kernel)"
 readme = "README.md"

@@ -27,7 +27,7 @@ class IskeletTesti(unittest.TestCase):
 
     def test_pyproject_alanlari(self):
         metin = (KOK / "pyproject.toml").read_text(encoding="utf-8")
-        self.assertIn('name = "kurultay"', metin)
+        self.assertIn('name = "tore-kurultay"', metin)  # dağıtım adı; içe aktarma adı kurultay
         self.assertIn("AGPL-3.0-or-later", metin)
         self.assertIn("version = \"0.21.0", metin)
 

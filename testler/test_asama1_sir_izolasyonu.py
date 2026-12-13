@@ -19,6 +19,7 @@ KISISEL = [
 
 # Önder'in açıkça istediği tek irtibat adresi; yalnız bu üç belgede geçebilir.
 IRTIBAT = "onder" + "samet1997" + "@" + "gmail" + ".com"
+GITHUB_DEPO = "https://github.com/" + "onder" + "samet97" + "/tore-kurultay"  # Önder verdi; yalnız README
 IRTIBAT_DOSYALARI = ("README.md", "COMMERCIAL.md", "CONTRIBUTING.md")
 
 GIZLI_ORNEKLER = [
@@ -75,6 +76,8 @@ class KisiselVeriTesti(unittest.TestCase):
                 continue
             if yol.name in IRTIBAT_DOSYALARI:
                 metin = metin.replace(IRTIBAT, "")
+            if yol.name == "README.md":
+                metin = metin.replace(GITHUB_DEPO, "")
             for desen in KISISEL:
                 with self.subTest(dosya=str(yol.relative_to(KOK)), desen=desen):
                     self.assertIsNone(re.search(desen, metin), f"{yol.name}: {desen}")

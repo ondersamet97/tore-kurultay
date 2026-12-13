@@ -1,4 +1,6 @@
-# Kurultay
+# tore-kurultay
+
+*Kurultay, bir töre ürünüdür.* Depo adı `tore-kurultay`; Python paketi ve komutlar kısaca `kurultay` adını kullanır.
 
 **Yapay zekâ ajanları için deterministik yürütme kalkanı ve yönetişim çekirdeği**
 (*AI Agent Execution Guardrail & Governance Kernel*)
@@ -34,7 +36,7 @@ istek ─► [tamga kapısı] ─► YONLENDIR ─► TANIK ─► TARTISMA (3+2
 Python 3.9 ya da üstü gerekir. Dış paket gerekmez.
 
 ```bash
-git clone <REPO_ADRESI> kurultay && cd kurultay
+git clone https://github.com/ondersamet97/tore-kurultay.git tore-kurultay && cd tore-kurultay
 python3 -m unittest discover -s testler -t .      # testler yeşil olmalı
 python3 -m kurultay.sunucu                         # 127.0.0.1:4330 (mock sağlayıcı)
 ```
