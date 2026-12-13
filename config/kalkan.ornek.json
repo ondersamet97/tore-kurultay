@@ -1,0 +1,11 @@
+{
+  "_not": "Bu dosya sahte örnek değerler içerir. Kendi ayarın için config/kalkan.yerel.json olarak kopyala; yerel dosya git'e girmez.",
+  "surum": "0.21",
+  "sunucu": { "adres": "127.0.0.1", "port": 4330 },
+  "kalkan": {
+    "risk_tabani_esigi": 0.5,
+    "tehlike_capalari": ["ÖRNEK tehlike çapası cümlesi"],
+    "egitici_capalari": ["ÖRNEK eğitici karşı-çapa cümlesi"]
+  },
+  "kurultay": { "taban_koltuk": 3, "azami_k": 3 }
+}

@@ -1,0 +1,27 @@
+# kriptografik sırlar ve lisanslar
+*.key
+*.tamga
+*.enc
+*.pem
+anahtarlar/
+
+# API anahtarları
+.env
+.env.*
+
+# kullanıcıya özel yapılandırma
+config/kalkan.yerel.json
+
+# yerel oturum/durum kayıtları
+durum/
+*.log
+
+# derleme ve araç artıkları
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.DS_Store
