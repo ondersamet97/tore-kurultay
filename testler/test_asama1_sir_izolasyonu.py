@@ -17,6 +17,10 @@ KISISEL = [
     "onder" + "samet", "ozgr" + "ondr",
 ]
 
+# Önder'in açıkça istediği tek irtibat adresi; yalnız bu üç belgede geçebilir.
+IRTIBAT = "onder" + "samet1997" + "@" + "gmail" + ".com"
+IRTIBAT_DOSYALARI = ("README.md", "COMMERCIAL.md", "CONTRIBUTING.md")
+
 GIZLI_ORNEKLER = [
     "kurucu.key", "kurucu.tamga", "veri.enc", "sertifika.pem",
     "anahtarlar/x.txt", ".env", ".env.yerel", "config/kalkan.yerel.json",
@@ -69,9 +73,24 @@ class KisiselVeriTesti(unittest.TestCase):
                 metin = yol.read_text(encoding="utf-8")
             except UnicodeDecodeError:
                 continue
+            if yol.name in IRTIBAT_DOSYALARI:
+                metin = metin.replace(IRTIBAT, "")
             for desen in KISISEL:
                 with self.subTest(dosya=str(yol.relative_to(KOK)), desen=desen):
                     self.assertIsNone(re.search(desen, metin), f"{yol.name}: {desen}")
+
+    def test_irtibat_adresi_yalniz_uc_belgede(self):
+        bulunan = set()
+        for yol in izlenebilir_dosyalar():
+            try:
+                metin = yol.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+            if IRTIBAT in metin:
+                bulunan.add(yol.name)
+        self.assertTrue(bulunan <= set(IRTIBAT_DOSYALARI), bulunan)
+        self.assertIn("COMMERCIAL.md", bulunan)
+        self.assertIn("README.md", bulunan)
 
     def test_depoda_gizli_dosya_turu_yok(self):
         yasak = re.compile(r"\.(key|tamga|enc|pem|log)$|^\.env(\..*)?$")

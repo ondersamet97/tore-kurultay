@@ -6,6 +6,7 @@ import re
 import unittest
 from pathlib import Path
 
+IRTIBAT = "onder" + "samet1997" + "@" + "gmail" + ".com"
 KOK = Path(__file__).resolve().parent.parent
 ALT_PAKETLER = ["cekirdek", "guvenlik", "saglayicilar", "uzlastirici", "sunucu", "mcp"]
 
@@ -51,8 +52,9 @@ class LisansTesti(unittest.TestCase):
     def test_ticari_lisans_yer_tutucu(self):
         metin = (KOK / "COMMERCIAL.md").read_text(encoding="utf-8")
         self.assertIn("AGPLv3", metin)
-        self.assertIn("[İLETİŞİM ADRESİ", metin)
-        self.assertIsNone(re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", metin), "gerçek e-posta olmamalı")
+        self.assertIn("## İletişim", metin)
+        self.assertEqual(re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", metin), [IRTIBAT],
+                         "yalnız bilinçli irtibat adresi olmalı")
 
 
 class KayitBetigiTesti(unittest.TestCase):

@@ -72,7 +72,7 @@ class OllamaSaglayici(Saglayici):
 
 
 def sec(ayar: Mapping, http_fn: Optional[HttpFn] = None, ortam: Optional[Mapping[str, str]] = None) -> Saglayici:
-    """`{"ad": "mock" | "grok" | "ollama", ...}` ayarından sağlayıcı kurar. Bilinmeyen ad hata verir."""
+    """`{"ad": "mock" | "grok" | "ollama" | "qwen", ...}` ayarından sağlayıcı kurar. Bilinmeyen ad hata verir."""
     ad = ayar.get("ad")
     if ad == "mock":
         return MockSaglayici(k=ayar.get("k", 1), risk=ayar.get("risk", "DUSUK"))
@@ -82,4 +82,7 @@ def sec(ayar: Mapping, http_fn: Optional[HttpFn] = None, ortam: Optional[Mapping
     if ad == "ollama":
         return OllamaSaglayici(model=ayar.get("model", ""),
                                taban_url=ayar.get("taban_url", "http://127.0.0.1:11434"), http_fn=http_fn)
+    if ad == "qwen":
+        from .qwen_yerel import VARSAYILAN_MODEL, QwenYerel
+        return QwenYerel(model=ayar.get("model", VARSAYILAN_MODEL), dort_bit=bool(ayar.get("dort_bit", True)))
     raise SaglayiciHatasi(f"bilinmeyen sağlayıcı: {ad!r}")

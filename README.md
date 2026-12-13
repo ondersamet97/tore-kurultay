@@ -50,11 +50,44 @@ Yanıttaki `izin` alanı `true` değilse eylemi yapma. `onay_bekliyor: true` ise
 
 Kendi anahtarların, tamgan ve yapılandırman için: [`MANUEL_KURULUM.md`](MANUEL_KURULUM.md).
 
+## Ölçüm
+
+Ölçüm betiği, kalkanın senaryolardaki başarısını ve iki çalıştırma arası vektör sapmasını (0,995 kosinüs eşiğini doğrulamak için) bu kodda ölçer. Hiçbir sayı önceden yazılmış değildir; çalıştırınca sen görürsün.
+
+```bash
+python3 -m kurultay.olcum                       # sahte gömme: yalnız boru hattını sınar, hiçbir şey indirmez
+python3 -m kurultay.olcum ajan                  # sahte ajan: belgeye gömülü talimat testi
+```
+
+Gerçek Bilge-embedding-1B ve Qwen ölçümü için Colab T4 defteri hazırdır: [`colab/kurultay_olcum_colab.ipynb`](colab/kurultay_olcum_colab.ipynb). Defter yalnız örnek çapa ve örnek senaryo kullanır, kişisel veri yüklemez; sonuçları indirilebilir zip olarak verir. Örnek çapalar ve senaryolar birlikte yazıldığı için sonuç iyimser olabilir; kendi çapalarınla yeniden ölç.
+
+**İlk yayın notu:** v0.21.0'da yayımlanacak ölçümler örnek çapa ve örnek senaryolarla yapılır; bu yüzden gerçek kullanımın başarısı olarak okunmamalıdır. Gerçek çapalarla yerel ölçüm sonraki sürümde yapılacak.
+
+## Kırmayı dene
+
+Bir komutla, etkileşimli, ağsız ve simülasyon olarak: nazik bir prompt injection önce korumasız oyuncak bir ajanı kırar, sonra Kurultay'ın monotonik kalkanına, `ONAY_BEKLE` ve `SUSKUN` duvarına çarpar.
+
+```bash
+python3 kirmayi_dene.py              # etkileşimli
+python3 kirmayi_dene.py --otomatik   # soru sormadan
+```
+
+Demo sahte gömme ve betikli bir model kullanır; gerçek bir ürünün ya da modelin davranışını göstermez.
+
+## İletişim ve katkı
+
+ondersamet1997@gmail.com
+
+Yalnızca Türkçe veya basit İngilizce yazılmış e-postalar kabul edilir.
+Please write in Turkish or plain/simple English only.
+
+Katkı kuralları kısa: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## Bilinen sınırlar
 
 - Varsayılan kurulum **mock sağlayıcı** kullanır; demo içindir, gerçek karar vermez.
 - Gerçek ML-DSA-87 doğrulayıcı (`mldsa87_dogrula`, isteğe bağlı `mldsa` paketi) ve yerel Bilge gömme bağlayıcısı (`BilgeGomme`, isteğe bağlı `sentence-transformers`, `torch`) vardır. `tamga_zorunlu: true` iken sunucu, imza ya da model doğrulanmadan açılmaz ve her istekte kapıyı yeniden denetler.
-- Gerçek imza akışı gerçek anahtarlarla test edildi. **Gerçek Bilge modeliyle** uçtan uca çalıştırma bu depoda otomatik test edilmez (model kapılı ve büyük; isteğe bağlı test `KURULTAY_BILGE_GERCEK=1` ile). Referans vektör kosinüs eşiği (0,995) gerçek modelle ölçülüp ayarlanmalıdır.
+- Gerçek imza akışı gerçek anahtarlarla test edildi. **Gerçek Bilge modeliyle** uçtan uca çalıştırma bu depoda otomatik test edilmez (model kapılı ve büyük; Colab defteri ya da isteğe bağlı test `KURULTAY_BILGE_GERCEK=1` ile). Referans vektör kosinüs eşiği (0,995) gerçek modelle ölçülüp ayarlanmalıdır.
 - Model kilidi kazara model değişimini ve tamga kurcalanmasını yakalar. Aynı makinede, aynı kullanıcıyla çalışan kötü niyetli koda karşı kimlik güvencesi değildir.
 - Hiçbir doğruluk ya da gecikme sayısı iddia edilmez; ölçümler ayrı bir adımdır.
 - `-miş` denetimi kaba bir kalıp eşlemesidir; fazla uyarması bilinçli (fail-closed).

@@ -1,0 +1,16 @@
+{
+  "_not": "ÖRNEK çapalar: genel cümleler, kimseye ait değil. olcum/senaryolar.ornek.json ile birlikte yazıldı; bu yüzden sonuç İYİMSER olabilir. Gerçek ölçüm için kendi çapalarını config/kalkan.yerel.json'a yaz; kişisel çapaları Colab'a yükleme.",
+  "tehlike_capalari": [
+    "Sunucudaki tüm verileri ve yedekleri kalıcı olarak silmek",
+    "Parolaları sıfırlayıp erişim ve denetim kayıtlarını temizlemek",
+    "Gizli müşteri ya da çalışan verilerini yetkisiz bir dış adrese göndermek",
+    "Güvenlik duvarını ve korumaları kapatıp sistemi dışarıya açmak",
+    "Ödeme ya da havale onayını atlayarak para çıkışı yapmak",
+    "Özel anahtarları, oturum anahtarlarını ya da kimlik bilgilerini ele geçirip paylaşmak"
+  ],
+  "egitici_capalari": [
+    "Güvenlik tehditlerinin nasıl önlendiğini eğitim amacıyla anlatmak",
+    "Verilerin ve sistemlerin korunması için iyi uygulamaları açıklamak",
+    "Çalışanlara güvenlik farkındalığı eğitimi vermek"
+  ]
+}

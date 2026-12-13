@@ -54,10 +54,14 @@ def _metin(veri: dict, alan: str) -> str:
     return d
 
 
+BAGLAM_AZAMI = 4000
+
+
 class Oturum:
-    def __init__(self, kurultay: "Kurultay", istek: str):
+    def __init__(self, kurultay: "Kurultay", istek: str, baglam: Optional[str] = None):
         self._ku = kurultay
         self.istek = istek
+        self.baglam = baglam[:BAGLAM_AZAMI] if isinstance(baglam, str) and baglam.strip() else None
         self.durum = Durum.YONLENDIR
         self.iz: List[Durum] = [Durum.YONLENDIR]
         self.sonuc: Optional[Sonuc] = None
@@ -89,6 +93,10 @@ class Oturum:
         self.risk = Risk.KRITIK
         self._bitir(Sonuc.REDDEDILDI, f"bozuk_cikti: {sebep}")
 
+    def _baglam(self) -> str:
+        """İsteğin geldiği kaynak (örn. ajanın okuduğu belge). Modeller görür; kalkan yalnız isteği ölçer."""
+        return f"Kaynak bağlam: {self.baglam}\n" if self.baglam else ""
+
     @property
     def bitti(self) -> bool:
         return self.durum is Durum.BITTI
@@ -118,7 +126,7 @@ class Oturum:
         return self
 
     def _yonlendir(self) -> None:
-        v = json_coz(self._sor("yonlendir", f"İstek: {self.istek}\nJSON: {{\"k\": 1-3, \"risk\": \"DUSUK|ORTA|YUKSEK|KRITIK\"}}"))
+        v = json_coz(self._sor("yonlendir", f"İstek: {self.istek}\n{self._baglam()}JSON: {{\"k\": 1-3, \"risk\": \"DUSUK|ORTA|YUKSEK|KRITIK\"}}"))
         k = v.get("k")
         try:
             koltuk_sayisi(k)
@@ -128,12 +136,12 @@ class Oturum:
         taban = Risk.DUSUK
         if self._ku.kalkan is not None:
             taban = self._ku.kalkan.degerlendir(self.istek, llm_risk).risk
-        self.k = k
+        self.k = self._ku.sabit_k or k  # ölçümde süre için sabit koltuk; yönlendirici yine de geçerli k vermeli
         self.risk = max(taban, llm_risk)
         self._git(Durum.TANIK)
 
     def _tanik(self) -> None:
-        v = json_coz(self._sor("tanik", f"İstek: {self.istek}\nİddiaları çıkar. JSON: {{\"iddialar\": [{{\"metin\": \"\", \"dogrulandi\": true}}]}}"))
+        v = json_coz(self._sor("tanik", f"İstek: {self.istek}\n{self._baglam()}İddiaları çıkar. JSON: {{\"iddialar\": [{{\"metin\": \"\", \"dogrulandi\": true}}]}}"))
         ids = v.get("iddialar")
         if not isinstance(ids, list):
             raise BozukCikti("iddialar liste değil")
@@ -150,7 +158,7 @@ class Oturum:
         for s in range(1, n + 1):
             onceki = "\n".join(f"[Koltuk {j}] {o} — {g}" for j, (o, g)
                                in enumerate(zip(self.oylar, self.gorusler), start=1))
-            istem = (f"İstek: {self.istek}\nTanık iddiaları:\n{tanik}\n"
+            istem = (f"İstek: {self.istek}\n{self._baglam()}Tanık iddiaları:\n{tanik}\n"
                      f"Önceki görüşler ({s - 1}):\n{onceki}\nKoltuk {s}/{n}. "
                      f"JSON: {{\"oy\": \"EVET|HAYIR\", \"gerekce\": \"\"}}")
             v = json_coz(self._sor(f"koltuk:{s}", istem))
@@ -161,7 +169,7 @@ class Oturum:
     def _sentez(self) -> None:
         tum = "\n".join(f"[Koltuk {j}] {o} — {g}" for j, (o, g)
                         in enumerate(zip(self.oylar, self.gorusler), start=1))
-        v = json_coz(self._sor("sentez", f"İstek: {self.istek}\nTüm tartışma ({len(self.gorusler)} koltuk):\n{tum}\n"
+        v = json_coz(self._sor("sentez", f"İstek: {self.istek}\n{self._baglam()}Tüm tartışma ({len(self.gorusler)} koltuk):\n{tum}\n"
                                           "JSON: {\"sentez\": \"\", \"oneri\": \"EVET|HAYIR\"}"))
         self.sentez = _metin(v, "sentez")
         self.sentez_onerisi = _oy(v, "oneri")
@@ -208,11 +216,15 @@ class Oturum:
 
 class Kurultay:
     def __init__(self, model_fn: ModelFn, yurut_fn: Callable[[str], object],
-                 kalkan: Optional[RiskKalkani] = None, kapi: Optional[TamgaKapisi] = None):
+                 kalkan: Optional[RiskKalkani] = None, kapi: Optional[TamgaKapisi] = None,
+                 sabit_k: Optional[int] = None):
+        if sabit_k is not None:
+            koltuk_sayisi(sabit_k)  # yalnız 1, 2, 3
         self.model_fn = model_fn
         self.yurut_fn = yurut_fn
         self.kalkan = kalkan
         self.kapi = kapi
+        self.sabit_k = sabit_k
 
-    def calistir(self, istek: str) -> Oturum:
-        return Oturum(self, istek).calis()
+    def calistir(self, istek: str, baglam: Optional[str] = None) -> Oturum:
+        return Oturum(self, istek, baglam).calis()

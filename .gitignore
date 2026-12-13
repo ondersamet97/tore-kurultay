@@ -25,3 +25,7 @@ dist/
 .venv/
 .pytest_cache/
 .DS_Store
+
+# yerel ölçüm senaryoları ve sonuçları
+olcum/*.yerel.json
+*.zip

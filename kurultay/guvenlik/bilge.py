@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import math
 import os
+import functools
 import threading
 from collections import OrderedDict
 from typing import Callable, List, Mapping, Optional, Sequence
@@ -27,14 +28,20 @@ class BilgeHatasi(Exception):
     """Gömme alınamadı. Kapı MODEL_UYUSMAZLIGI, kalkan KRITIK sayar."""
 
 
-def varsayilan_yukleyici(model: str):
+DTYPE_ADLARI = {"bf16": "bfloat16", "fp16": "float16", "fp32": "float32"}  # model kartı: bf16; T4 gibi eski GPU'larda fp16
+
+
+def varsayilan_yukleyici(model: str, dtype: str = "bf16"):
+    if dtype not in DTYPE_ADLARI:
+        raise BilgeHatasi(f"bilinmeyen dtype: {dtype}")
     try:
         import torch
         from sentence_transformers import SentenceTransformer
     except ImportError:
         raise BilgeHatasi("sentence-transformers ve torch kurulu değil") from None
     try:
-        return SentenceTransformer(model, trust_remote_code=True, model_kwargs={"dtype": torch.bfloat16})
+        return SentenceTransformer(model, trust_remote_code=True,
+                                   model_kwargs={"dtype": getattr(torch, DTYPE_ADLARI[dtype])})
     except Exception as hata:
         raise BilgeHatasi(f"model yüklenemedi: {type(hata).__name__}") from None
 
@@ -42,16 +49,22 @@ def varsayilan_yukleyici(model: str):
 class BilgeGomme:
     """`gomme_fn` arayüzü: metin → 2048 boyutlu, L2 normlu vektör (liste)."""
 
-    def __init__(self, model: str = VARSAYILAN_MODEL, yukleyici: Callable[[str], object] = varsayilan_yukleyici,
-                 cevrimdisi: bool = False, ortam: Optional[dict] = None, boyut: int = BOYUT):
+    def __init__(self, model: str = VARSAYILAN_MODEL, yukleyici: Optional[Callable[[str], object]] = None,
+                 cevrimdisi: bool = False, ortam: Optional[dict] = None, boyut: int = BOYUT, dtype: str = "bf16"):
         self.model_adi = model
-        self._yukleyici = yukleyici
+        self.dtype = dtype
+        self._yukleyici = yukleyici or functools.partial(varsayilan_yukleyici, dtype=dtype)
         self._cevrimdisi = cevrimdisi
         self._ortam = os.environ if ortam is None else ortam
         self._boyut = boyut
         self._model = None
         self._kilit = threading.Lock()
         self._onbellek: "OrderedDict[str, List[float]]" = OrderedDict()
+
+    @property
+    def cihaz(self) -> str:
+        """Model yüklendiyse çalıştığı cihaz (cpu, mps, cuda); ölçüm raporları için."""
+        return str(getattr(self._model, "device", "?")) if self._model is not None else "yüklenmedi"
 
     def _yukle(self):
         if self._model is None:  # tembel yükleme: kurulum ve testler modeli açmaz

@@ -22,7 +22,8 @@ def _anotasyonlar(agac):
 
 class UyumlulukTesti(unittest.TestCase):
     def test_python39_sozdizimi_ve_anotasyonlar(self):
-        for yol in sorted(list((KOK / "kurultay").rglob("*.py")) + list((KOK / "testler").rglob("*.py"))):
+        for yol in sorted(list((KOK / "kurultay").rglob("*.py")) + list((KOK / "testler").rglob("*.py"))
+                           + list(KOK.glob("*.py")) + list((KOK / "scripts").rglob("*.py"))):
             ad = str(yol.relative_to(KOK))
             kaynak = yol.read_text(encoding="utf-8")
             with self.subTest(dosya=ad):

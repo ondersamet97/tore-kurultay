@@ -3,3 +3,4 @@
 from .arayuz import SISTEM_ISTEMI, Saglayici, SaglayiciHatasi
 from .mock import MockSaglayici
 from .yuvalar import GrokSaglayici, OllamaSaglayici, sec
+from .qwen_yerel import QwenYerel

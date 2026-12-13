@@ -14,8 +14,11 @@ Kapsam, ücret ve süre her başvuruda ayrıca yazılı olarak kararlaştırıl�
 
 ## Katkılar
 
-Dış katkılar, çift lisansın sürdürülebilmesi için bir katkı lisans anlaşması (CLA) altında kabul edilebilir. Ayrıntı yayın öncesi netleşecek.
+Katkı kuralları kısa ve hafiftir: bkz. [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## İletişim
 
-[İLETİŞİM ADRESİ: yayından önce doldurulacak]
+ondersamet1997@gmail.com
+
+Yalnızca Türkçe veya basit İngilizce yazılmış e-postalar kabul edilir.
+Please write in Turkish or plain/simple English only.
