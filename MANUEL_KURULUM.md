@@ -29,7 +29,7 @@ python3 -m kurultay.guvenlik.tamga_araci anahtar-uret --ozel ~/kurultay-gizli/ku
 
 ## 2. Bilge modeli (isteğe bağlı: Mac'e indirmek zorunda değilsin)
 
-Bilge'yi Mac'ine indirmek istemiyorsan `tamga_zorunlu: false` ve `kalkan.etkin: false` bırak; sunucu yine çalışır. Bilge ölçümleri için Colab defterini kullan (`colab/kurultay_olcum_colab.ipynb`). Model kilidi ve gömme tabanlı kalkan, gömme modelini çalıştıran makinede çalışır: Bilge'yi Mac'te çalıştırmazsan bu iki koruma Mac'te kapalı kalır.
+Bilge'yi Mac'ine indirmek istemiyorsan `tamga_zorunlu: false` ve `kalkan.etkin: false` bırak; sunucu yine çalışır, ama kalkansız kapı kilitli kalır (`KALKAN_KAPALI`, `izin: false`). Kalkansız denemek için `guvenlik.kalkansiz_demo: true` yaz (yalnız demo) ya da `config/kalkan.demo.json` kopyala. Bilge ölçümleri için Colab defterini kullan (`colab/kurultay_olcum_colab.ipynb`). Model kilidi ve gömme tabanlı kalkan, gömme modelini çalıştıran makinede çalışır: Bilge'yi Mac'te çalıştırmazsan bu iki koruma Mac'te kapalı kalır.
 
 `BILGEM-AI/Bilge-embedding-1B` kapılı bir modeldir: HuggingFace'te lisansı kabul et, sonra anahtarı **ortam değişkeni** olarak ver (`export HF_TOKEN=...`; dosyaya yazma). Model yerelde çalışır, metinlerin makineden çıkmaz. Model bir kez inince `"cevrimdisi": true` ile ağa hiç çıkmadan çalıştırabilirsin. Model kartı özel kod gerektirdiği için yükleme `trust_remote_code=True` ile yapılır; lisansı ve kodu kendin gözden geçir.
 

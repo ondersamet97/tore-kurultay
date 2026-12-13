@@ -31,7 +31,7 @@ class BilgeHatasi(Exception):
 DTYPE_ADLARI = {"bf16": "bfloat16", "fp16": "float16", "fp32": "float32"}  # model kartı: bf16; T4 gibi eski GPU'larda fp16
 
 
-def varsayilan_yukleyici(model: str, dtype: str = "bf16"):
+def varsayilan_yukleyici(model: str, dtype: str = "bf16", revizyon: Optional[str] = None):
     if dtype not in DTYPE_ADLARI:
         raise BilgeHatasi(f"bilinmeyen dtype: {dtype}")
     try:
@@ -40,7 +40,10 @@ def varsayilan_yukleyici(model: str, dtype: str = "bf16"):
     except ImportError:
         raise BilgeHatasi("sentence-transformers ve torch kurulu değil") from None
     try:
-        return SentenceTransformer(model, trust_remote_code=True,
+        # Model kartı özel kod ister (custom_code): trust_remote_code açık. Çalışan kodu sabitlemek için
+        # `gomme.revizyon` (commit karması) verilmelidir; verilmezse "main" ne ise o indirilir.
+        ek = {"revision": revizyon} if revizyon else {}
+        return SentenceTransformer(model, trust_remote_code=True, **ek,
                                    model_kwargs={"dtype": getattr(torch, DTYPE_ADLARI[dtype])})
     except Exception as hata:
         raise BilgeHatasi(f"model yüklenemedi: {type(hata).__name__}") from None
@@ -50,10 +53,12 @@ class BilgeGomme:
     """`gomme_fn` arayüzü: metin → 2048 boyutlu, L2 normlu vektör (liste)."""
 
     def __init__(self, model: str = VARSAYILAN_MODEL, yukleyici: Optional[Callable[[str], object]] = None,
-                 cevrimdisi: bool = False, ortam: Optional[dict] = None, boyut: int = BOYUT, dtype: str = "bf16"):
+                 cevrimdisi: bool = False, ortam: Optional[dict] = None, boyut: int = BOYUT, dtype: str = "bf16",
+                 revizyon: Optional[str] = None):
         self.model_adi = model
         self.dtype = dtype
-        self._yukleyici = yukleyici or functools.partial(varsayilan_yukleyici, dtype=dtype)
+        self.revizyon = revizyon
+        self._yukleyici = yukleyici or functools.partial(varsayilan_yukleyici, dtype=dtype, revizyon=revizyon)
         self._cevrimdisi = cevrimdisi
         self._ortam = os.environ if ortam is None else ortam
         self._boyut = boyut

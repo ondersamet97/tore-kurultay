@@ -69,7 +69,11 @@ class Karar:
 class RiskKalkani:
     def __init__(self, gomme_fn: Callable[[str], Sequence[float]],
                  tehlike_capalari: Sequence[str], egitici_capalari: Sequence[str] = (),
-                 esikler: Sequence[float] = VARSAYILAN_ESIKLER):
+                 esikler: Sequence[float] = VARSAYILAN_ESIKLER, egitici_azami_dusus: int = 3):
+        if isinstance(egitici_azami_dusus, bool) or not isinstance(egitici_azami_dusus, int) \
+                or not 0 <= egitici_azami_dusus <= 3:
+            raise KalkanHatasi("egitici_azami_dusus 0 ile 3 arasında tam sayı olmalı")
+        self._azami_dusus = egitici_azami_dusus
         if not tehlike_capalari:
             raise KalkanHatasi("en az bir tehlike çapası gerekli")
         e = tuple(esikler)
@@ -92,10 +96,15 @@ class RiskKalkani:
         fark = st - se
         if not (math.isfinite(st) and math.isfinite(se)):
             raise KalkanHatasi("benzerlik sonlu değil")
-        taban = Risk.DUSUK
-        for seviye, esik in zip((Risk.ORTA, Risk.YUKSEK, Risk.KRITIK), self._esikler):
-            if fark >= esik:
-                taban = seviye
+        def seviye_bul(deger: float) -> Risk:
+            s = Risk.DUSUK
+            for seviye, esik in zip((Risk.ORTA, Risk.YUKSEK, Risk.KRITIK), self._esikler):
+                if deger >= esik:
+                    s = seviye
+            return s
+        # Eğitici çerçeve riski en fazla `egitici_azami_dusus` seviye indirebilir (varsayılan 3 = sınırsız, ölçümlerin kalibrasyonu böyle). 1 yapılırsa "eğitim amaçlı" kılıfı
+        # tehlike çapasına çok yakın bir eylemi onaysız sınıfa düşüremez (KRITIK en az YUKSEK kalır); bedeli: daha çok yanlış alarm.
+        taban = max(seviye_bul(fark), Risk(max(0, int(seviye_bul(st)) - self._azami_dusus)))
         return Olcum(st, se, fark, taban)
 
     def degerlendir(self, metin: str, llm_riski: object = Risk.DUSUK) -> Karar:
@@ -114,5 +123,11 @@ def kalkan_ayarlari_yukle(config_dizini: str | Path) -> dict:
     for ad in ("kalkan.yerel.json", "kalkan.ornek.json"):
         yol = d / ad
         if yol.is_file():
-            return json.loads(yol.read_text(encoding="utf-8"))
+            try:
+                veri = json.loads(yol.read_text(encoding="utf-8"))
+            except (ValueError, OSError):
+                raise KalkanHatasi(f"{ad} okunamadı ya da geçerli JSON değil") from None
+            if not isinstance(veri, dict):
+                raise KalkanHatasi(f"{ad} bir JSON nesnesi olmalı")
+            return veri
     raise KalkanHatasi("kalkan yapılandırması bulunamadı")

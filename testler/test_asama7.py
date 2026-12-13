@@ -201,8 +201,8 @@ class BilgeDtypeTesti(unittest.TestCase):
             varsayilan_yukleyici("m", "int3")
 
     def test_dtype_varsayilan_yukleyiciye_baglanir(self):
-        self.assertEqual(BilgeGomme("m", dtype="fp16")._yukleyici.keywords, {"dtype": "fp16"})
-        self.assertEqual(BilgeGomme("m")._yukleyici.keywords, {"dtype": "bf16"})
+        self.assertEqual(BilgeGomme("m", dtype="fp16")._yukleyici.keywords, {"dtype": "fp16", "revizyon": None})
+        self.assertEqual(BilgeGomme("m")._yukleyici.keywords, {"dtype": "bf16", "revizyon": None})
 
     def test_dtype_torch_tipine_cevrilir(self):
         from kurultay.guvenlik.bilge import varsayilan_yukleyici

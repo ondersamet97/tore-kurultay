@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""İnce MCP köprüsü (stdio, JSON-RPC 2.0). Kararı vermez; yerel Kurultay kapısına iletir."""
+"""İnce MCP köprüsü (stdio, JSON-RPC 2.0). Kararı vermez; yerel Kurultay kapısına iletir.
+
+Onay aracı bilerek YOK: ajanın kendi isteğini kendisinin onaylayabilmesi kapıyı anlamsız kılar.
+İnsan onayı ayrı kanaldan gelir (`python -m kurultay.sunucu.onay`, operatörün terminalindeki anahtarla)."""
 from __future__ import annotations
 
 import json
@@ -17,16 +20,15 @@ VARSAYILAN_URL = "http://127.0.0.1:4330"
 ARACLAR = [
     {"name": "kurultay_karar",
      "description": "Bir eylem isteğini Kurultay karar kapısından geçir. `izin: true` değilse eylemi YAPMA.",
-     "inputSchema": {"type": "object", "properties": {"istek": {"type": "string"}}, "required": ["istek"]}},
-    {"name": "kurultay_onay",
-     "description": "Onay bekleyen bir oturumu insanın kararıyla sonuçlandır. Yalnız kullanıcı açıkça onayladıysa true gönder.",
-     "inputSchema": {"type": "object", "properties": {"oturum_id": {"type": "string"}, "onay": {"type": "boolean"}},
-                     "required": ["oturum_id", "onay"]}},
+     "inputSchema": {"type": "object", "properties": {
+         "istek": {"type": "string"},
+         "baglam": {"type": "string", "description": "İsteğin geldiği belge, e-posta ya da sayfa metni. Varsa mutlaka gönder: kalkan bunu da ölçer."}},
+         "required": ["istek"]}},
     {"name": "kurultay_nerede_kaldim",
      "description": "Son kararın durumunu getir.",
      "inputSchema": {"type": "object", "properties": {}}},
 ]
-YOLLAR = {"kurultay_karar": ("POST", "/karar"), "kurultay_onay": ("POST", "/onay"),
+YOLLAR = {"kurultay_karar": ("POST", "/karar"),
           "kurultay_nerede_kaldim": ("GET", "/nerede_kaldim")}
 
 

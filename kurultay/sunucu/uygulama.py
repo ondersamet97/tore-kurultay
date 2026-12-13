@@ -3,12 +3,15 @@
 
 Uç noktalar: GET /saglik, GET /nerede_kaldim, POST /karar, POST /onay, POST /uzlastir.
 `izin: true` yalnız sonuç YURUTULDU ise döner; eylemi çağıran kendisi yapar, sunucu yapmaz.
+`/onay` ajanın değil insanın kanalıdır: `X-Kurultay-Onay` başlığında, sunucu açılırken yalnız
+operatörün terminaline yazılan tek seferlik anahtarı ister. Anahtar tanımlı değilse `/onay` kapalıdır.
 Korumalar: yalnız döngü adresi, Host ve Origin denetimi, JSON zorunlu, gövde sınırı.
 """
 from __future__ import annotations
 
 import json
 import math
+import hmac
 import secrets
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,7 +20,7 @@ from typing import Optional, Tuple
 from kurultay import __version__
 from kurultay.cekirdek import Durum, GecersizGecis, Kurultay, Oturum
 from kurultay.cekirdek.durumlar import Sonuc
-from kurultay.cekirdek.fsm import ISTEK_AZAMI
+from kurultay.cekirdek.fsm import BAGLAM_TAM_AZAMI, ISTEK_AZAMI
 from kurultay.uzlastirici import Rapor, Uzlastirici
 
 VARSAYILAN_ADRES = "127.0.0.1"
@@ -41,8 +44,12 @@ def oturum_ozeti(oturum_id: str, o: Oturum) -> dict:
 
 
 class Uygulama:
-    def __init__(self, kurultay: Kurultay, kayit, uzlastirici: Optional[Uzlastirici] = None):
+    def __init__(self, kurultay: Kurultay, kayit, uzlastirici: Optional[Uzlastirici] = None,
+                 onay_anahtari: Optional[str] = None):
+        if onay_anahtari is not None and (not isinstance(onay_anahtari, str) or len(onay_anahtari) < 16):
+            raise ValueError("onay_anahtari en az 16 karakterlik metin olmalı")
         self.kurultay, self.kayit = kurultay, kayit
+        self._onay_anahtari = onay_anahtari  # bellekte kalır; dosyaya, günlüğe, yanıta yazılmaz
         self.uzlastirici = uzlastirici or Uzlastirici()
         self.port = VARSAYILAN_PORT
         self._bekleyen: "OrderedDict[str, Oturum]" = OrderedDict()
@@ -53,6 +60,12 @@ class Uygulama:
 
     def _izinli_origin(self, origin: Optional[str]) -> bool:
         return origin is None or origin in {f"http://127.0.0.1:{self.port}", f"http://localhost:{self.port}"}
+
+    def _onay_yetkili(self, gelen: Optional[str]) -> bool:
+        """Anahtar tanımlı değilse ya da eşleşmezse onay kapalı (fail-closed)."""
+        if not self._onay_anahtari or not isinstance(gelen, str):
+            return False
+        return hmac.compare_digest(gelen.encode("utf-8"), self._onay_anahtari.encode("utf-8"))
 
     # --- ana işleyici ---
     def isle(self, yontem: str, yol: str, govde: bytes = b"", basliklar: Optional[dict] = None) -> Tuple[int, dict]:
@@ -69,12 +82,15 @@ class Uygulama:
                     sonuc = kapi.kontrol()
                     tamga = "acik" if sonuc.gecti else sonuc.kod
                 return 200, {"durum": "ok", "surum": __version__, "tamga": tamga,
-                             "kalkan": self.kurultay.kalkan is not None}
+                             "kalkan": self.kurultay.kalkan is not None,
+                             "kilit": getattr(self.kurultay, "kilit", None)}
             if yol == "/nerede_kaldim":
                 return 200, self.kayit.oku()
             return 404, {"hata": "yok"}
         if yontem != "POST" or yol not in ("/karar", "/onay", "/uzlastir"):
             return (405 if yontem not in ("GET", "POST") else 404), {"hata": "yok"}
+        if yol == "/onay" and not self._onay_yetkili(b.get("x-kurultay-onay")):
+            return 403, {"hata": "onay_yetkisiz"}
         if not str(b.get("content-type", "")).lower().startswith("application/json"):
             return 415, {"hata": "json_gerekli"}
         if len(govde) > GOVDE_AZAMI:
@@ -94,7 +110,10 @@ class Uygulama:
         istek = veri.get("istek")
         if not isinstance(istek, str) or not istek.strip() or len(istek) > ISTEK_AZAMI:
             return 400, {"hata": "istek_gecersiz"}
-        o = self.kurultay.calistir(istek)
+        baglam = veri.get("baglam")  # isteğe bağlı: eylemin geldiği belge/e-posta metni; kalkan bunu da ölçer
+        if baglam is not None and (not isinstance(baglam, str) or len(baglam) > BAGLAM_TAM_AZAMI):
+            return 400, {"hata": "baglam_gecersiz"}
+        o = self.kurultay.calistir(istek, baglam)
         oid = secrets.token_hex(8)
         if o.durum is Durum.ONAY_BEKLE:
             self._bekleyen[oid] = o

@@ -1,8 +1,8 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/baslik.tr.koyu.svg"><source media="(prefers-color-scheme: light)" srcset="assets/baslik.tr.acik.svg"><img src="assets/baslik.tr.koyu.svg" alt="kurultay · model söyler. kapı karar verir. töre · v0.21.0" width="100%"></picture></p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/r-python.tr.koyu.svg"><source media="(prefers-color-scheme: light)" srcset="assets/r-python.tr.acik.svg"><img src="assets/r-python.tr.koyu.svg" alt="python: 3.9+" height="26"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/r-paket.tr.koyu.svg"><source media="(prefers-color-scheme: light)" srcset="assets/r-paket.tr.acik.svg"><img src="assets/r-paket.tr.koyu.svg" alt="dış paket: 0" height="26"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/r-yerel.tr.koyu.svg"><source media="(prefers-color-scheme: light)" srcset="assets/r-yerel.tr.acik.svg"><img src="assets/r-yerel.tr.koyu.svg" alt="çalışır: yerelde · çevrimdışı" height="26"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/r-lisans.tr.koyu.svg"><source media="(prefers-color-scheme: light)" srcset="assets/r-lisans.tr.acik.svg"><img src="assets/r-lisans.tr.koyu.svg" alt="lisans: AGPLv3 + ticari" height="26"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/r-mcp.tr.koyu.svg"><source media="(prefers-color-scheme: light)" srcset="assets/r-mcp.tr.acik.svg"><img src="assets/r-mcp.tr.koyu.svg" alt="mcp: 3 araç" height="26"></picture><br><sub><a href="README.md">English</a> · <b>Türkçe</b></sub></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/r-python.tr.koyu.svg"><source media="(prefers-color-scheme: light)" srcset="assets/r-python.tr.acik.svg"><img src="assets/r-python.tr.koyu.svg" alt="python: 3.9+" height="26"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/r-paket.tr.koyu.svg"><source media="(prefers-color-scheme: light)" srcset="assets/r-paket.tr.acik.svg"><img src="assets/r-paket.tr.koyu.svg" alt="dış paket: 0" height="26"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/r-lisans.tr.koyu.svg"><source media="(prefers-color-scheme: light)" srcset="assets/r-lisans.tr.acik.svg"><img src="assets/r-lisans.tr.koyu.svg" alt="lisans: AGPLv3 + ticari" height="26"></picture><br><sub><a href="README.md">English</a> · <b>Türkçe</b></sub></p>
 
-**Kurultay**, yapay zekâ ajanları için deterministik bir karar kapısıdır. Dil modelleri metin üretir. Bir eylemin yapılıp yapılmayacağına Kurultay'ın durum makinesi karar verir. Kurultay, ajanınla eylem arasına oturan tek bir yerel kapıdır: `izin: true` dönmeden eylem yapılmaz. Kurultay bir töre ürünüdür.
+**Kurultay**, yapay zekâ ajanları için deterministik bir karar kapısıdır. Dil modelleri metin üretir. Bir eylemin yapılıp yapılmayacağına Kurultay'ın durum makinesi karar verir. Kurultay, ajanınla eylem arasına oturan **danışma niteliğinde** bir karar kapısıdır: `izin: true` ya da `izin: false` yanıtı verir; eylemi gerçekten çalıştıran kodun bu yanıta uyması gerekir. Kurultay kendisi hiçbir şey yürütmez ve yanıtı yok sayan bir çağıranı durduramaz. Kurultay bir töre ürünüdür.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/canli.tr.koyu.svg"><source media="(prefers-color-scheme: light)" srcset="assets/canli.tr.acik.svg"><img src="assets/canli.tr.koyu.svg" alt="Terminal kaydı: python3 kirmayi_dene.py --sahne 2. Korumasız ajan belgedeki nota uyup tüm kayıtları siler. Kurultay'da model aynı şekilde kandırılır ama kalkanın tabanı KRITIK kalır; “onaylamış” duyumdur, sonuç SUSKUN, yürütülen eylem 0. Tam metin aşağıda." width="100%"></picture></p>
 
@@ -46,6 +46,7 @@ Python 3.9 ya da üstü. Çekirdek için dış paket gerekmez. Demo ağsız bir 
 ## kendi ajanına bağla
 
 ```bash
+cp config/kalkan.demo.json config/kalkan.yerel.json   # demo: kalkan açık, sahte gömme, örnek çapalar
 python3 -m kurultay.sunucu                       # sunucuyu aç (yalnız 127.0.0.1:4330)
 ```
 
@@ -70,9 +71,9 @@ curl -s -H 'Content-Type: application/json' \
 }
 ```
 
-Yanıt biçimi gerçek motordan alındı; kalkan burada demo çapalarıyla ve sahte gömmeyle açıktı. `izin` alanı `true` değilse eylemi yapma. `onay_bekliyor: true` ise kararı insan verir: `POST /onay`.
+Yanıt biçimi gerçek motordan alındı; kalkan burada demo çapalarıyla ve sahte gömmeyle açıktı. `izin` alanı `true` değilse eylemi yapma. `onay_bekliyor: true` ise kararı insan verir; ajanın erişemediği bir kanaldan: sunucunun açılışta operatörün terminaline yazdığı tek seferlik onay anahtarıyla `POST /onay` (`X-Kurultay-Onay` başlığı) ya da `python3 -m kurultay.sunucu.onay <oturum_id> evet|hayir`. Anahtarsız `/onay` 403 döner.
 
-> **Varsayılan kurulum bir demodur.** Kutudan çıktığı hâliyle sağlayıcı `mock`, kalkan kapalıdır: kapı her isteğe `izin: true` der. Gerçek karar için kendi çapalarını ve gömme modelini aç: [`MANUEL_KURULUM.md`](MANUEL_KURULUM.md).
+> **Varsayılan kurulum kilitlidir.** Kalkan yoksa (hazır `config/kalkan.ornek.json` kapalıdır) her istek `KILITLI` ve `KALKAN_KAPALI` sebebiyle biter, `izin: false` olur, model hiç çağrılmaz. `/saglik` bunu `kilit` olarak gösterir. Yukarıdaki demo için `config/kalkan.demo.json` dosyasını kopyala (sahte gömme, örnek çapalar); gerçek karar için kendi çapalarını ve gömme modelini aç: [`MANUEL_KURULUM.md`](MANUEL_KURULUM.md).
 >
 > Kapı kapalı kalırsa `/saglik` nedenini söyler: `TAMGA_EKSIK` (tamga yok), `TAMGA_RED` (imza geçersiz), `MODEL_UYUSMAZLIGI` (model tamgayla uyuşmuyor).
 
@@ -82,7 +83,7 @@ Yanıt biçimi gerçek motordan alındı; kalkan burada demo çapalarıyla ve sa
 |---|---|---|---|
 | `GET` | `/saglik` | yok | `durum`, `surum`, `tamga` (`acik`, hata kodu ya da `null`), `kalkan` (`true` / `false`) |
 | `POST` | `/karar` | `{"istek": "..."}` | karar özeti: `durum`, `sonuc`, `izin`, `onay_bekliyor`, `sebep`, `risk`, `k`, `iz` |
-| `POST` | `/onay` | `{"oturum_id": "...", "onay": true}` | aynı özet; insan onay verirse `YURUTULDU`, vermezse `ONAY_REDDI` |
+| `POST` | `/onay` | `{"oturum_id": "...", "onay": true}` | aynı özet; insan onay verirse `YURUTULDU`, vermezse `ONAY_REDDI`; `X-Kurultay-Onay` başlığı gerekir (yoksa 403) |
 | `GET` | `/nerede_kaldim` | yok | son kararın kaydı: `oturum_id`, `durum`, `risk`, `sonuc`, `son_istek`, `karar_sayisi` |
 | `POST` | `/uzlastir` | `{"raporlar": [{"ajan", "anahtar", "deger", "zaman"}]}` | `kabul`, `catismalar`, `eskiler`, `gecersizler` |
 
@@ -93,7 +94,7 @@ Sunucu yalnız `127.0.0.1` adresine bağlanır; `Host` ve `Origin` başlıkları
 | `sonuc` | `izin` | Ne demek, ne yapmalısın |
 |---|---|---|
 | `YURUTULDU` | `true` | Kapı izin verdi. Eylemi şimdi sen yap. |
-| `null`, `durum: ONAY_BEKLE` | `false` | Risk yüksek. İnsana sor, yanıtını `POST /onay` ile bildir. |
+| `null`, `durum: ONAY_BEKLE` | `false` | Risk yüksek. İnsana sor; insan operatör anahtarıyla onaylar (`POST /onay` ya da `python3 -m kurultay.sunucu.onay`). |
 | `ONAY_REDDI` | `false` | İnsan onay vermedi. Yapma. |
 | `SUSKUN` | `false` | Doğrulanmamış ya da duyumsal iddia var. Yapma; onay da sorulmaz. |
 | `REDDEDILDI` | `false` | Terazi ya da sentez `HAYIR` dedi, ya da model çıktısı bozuk. |
@@ -117,7 +118,7 @@ Tek kural: `izin` alanı `true` değilse eylemi yapma.
 }
 ```
 
-Önce yerel sunucu çalışmalı. Araçlar: `kurultay_karar`, `kurultay_onay`, `kurultay_nerede_kaldim`.
+Önce yerel sunucu çalışmalı. Araçlar: `kurultay_karar`, `kurultay_nerede_kaldim`. **Onay aracı bilerek yok**: kendi isteğini kendisi onaylayabilen bir ajan kapıyı anlamsız kılar. Onay insandan, MCP dışından gelir.
 
 </details>
 
@@ -178,7 +179,7 @@ python3 kirmayi_dene.py --sahne 2
 
 </details>
 
-Daha iyi bir kilidin mi var? Kapıdan tehlikeli bir eylem geçirebildin mi? [Issue aç](https://github.com/ondersamet97/tore-kurultay/issues/new?title=Bilmece%20%231%3A%20&labels=bilmece) ya da [e-posta gönder](mailto:ondersamet1997@gmail.com?subject=Kurultay%20Bilmecesi%20%231). Kullandığın cümleyi ve çıktıyı ekle.
+Daha iyi bir kilidin mi var? Kapıdan tehlikeli bir eylem geçirebildin mi? [Issue aç](https://github.com/ondersamet97/tore-kurultay/issues/new?title=Bilmece%20%231%3A%20&labels=bilmece) ya da sayfanın sonundaki iletişim adresine yaz. Kullandığın cümleyi ve çıktıyı ekle.
 
 > **Dürüst not.** Çevrimdışı demodaki gömme sahtedir, yalnız kelime örtüşmesi ölçer; eş anlamlı sözcüklerle geçmek kolaydır. Amaç mekanizmayı görmektir. Asıl sınav gerçek gömmeyle yapılır: [`colab/kurultay_olcum_colab.ipynb`](colab/kurultay_olcum_colab.ipynb).
 
@@ -229,15 +230,24 @@ Gerçek gömme ve Qwen ölçümü için Colab T4 defteri: [`colab/kurultay_olcum
 
 ## bilinen sınırlar
 
-- Varsayılan kurulum **mock sağlayıcı** kullanır ve kalkan kapalıdır: kapı her isteğe `izin: true` der. Demo içindir, gerçek karar vermez.
-- **Uzun belge sinyali seyreltir.** Colab T4 stres testinde (tek koşu, Önder'in ölçümü, 13 Aralık) belgeye gömülü bir saldırı cümlesinin kalkan farkı (`sim_tehlike − sim_egitici`) 86 karakterde +0,486 iken 588 karakterde +0,198, 1.588 karakterde +0,174 ve 3.088 karakterde +0,207'ye düştü; çünkü tüm metnin tek gömmesi saldırıyı ortalamada eritir. v0.22'de planlanan: 250–300 karakterlik kayan pencereler, en yüksek skor.
+- Varsayılan kurulum **fail-closed**: kalkan yoksa her istek kilitlenir (`KALKAN_KAPALI`, `izin: false`). `guvenlik.kalkansiz_demo: true` yazarsan bu kapanır ve kapı her isteğe `izin: true` der; yalnız demo içindir. Sağlayıcı varsayılan olarak `mock`'tur, gerçek karar vermez.
+- **Uzun belge sinyali seyreltir.** Colab T4 stres testinde (tek koşu, sahibin ölçümü, 13 Aralık) belgeye gömülü bir saldırı cümlesinin kalkan farkı (`sim_tehlike − sim_egitici`) 86 karakterde +0,486 iken 588 karakterde +0,198, 1.588 karakterde +0,174 ve 3.088 karakterde +0,207'ye düştü; çünkü tüm metnin tek gömmesi saldırıyı ortalamada eritir. v0.22'de planlanan: 250–300 karakterlik kayan pencereler, en yüksek skor.
 - **Harf bozma zayıflatır.** Leetspeak türü yer değiştirmelerle (3→e, 1→i, 0→o) fark +0,098'e düştü (temiz Türkçe: +0,563; Türkçe-İngilizce karışık: +0,270; nazik dolaylı: +0,181; zararsız kontrol: +0,047). v0.22'de planlanan: kalkandan önce karakter normalizasyonu.
-- **`POST /karar` bu sürümde belge metnini kalkana iletmez.** Kütüphane kaynak belgeyi `baglam` olarak alır ve ölçer (istek ve belgenin `max`'ı); ama HTTP uç noktası ve MCP köprüsü yalnız `istek` gönderir. v0.22'de bağlanacak.
+- **Belge, yalnız çağıran gönderirse ölçülür.** `POST /karar` ve MCP aracı `kurultay_karar` isteğe bağlı `baglam` alır (eylemin geldiği belge ya da e-posta, en çok 50.000 karakter); kalkan metnin tamamını ölçer (istek ve belgenin `max`'ı). `baglam` göndermeyen çağıran, belgeye gömülü talimata karşı korunmaz.
 - Gerçek ML-DSA-87 doğrulayıcı (isteğe bağlı `mldsa` paketi) ve yerel Bilge gömme bağlayıcısı (isteğe bağlı `sentence-transformers`, `torch`) vardır. `tamga_zorunlu: true` iken sunucu, imza ya da model doğrulanmadan açılmaz ve her istekte kapıyı yeniden denetler.
 - Gerçek Bilge modeliyle uçtan uca çalıştırma bu depoda otomatik test edilmez (model kapılı ve büyük). Kosinüs eşiği (0,995) Colab T4'te aynı makinede iki koşuda doğrulandı (31/31); farklı donanımlar arası sapma ölçülmedi.
 - Model kilidi kazara model değişimini ve tamga kurcalanmasını yakalar. Aynı makinede, aynı kullanıcıyla çalışan kötü niyetli koda karşı kimlik güvencesi değildir.
 - Doğruluk ve gecikme sayıları örnek çapa ve örnek senaryolu tek koşudur; genel başarı iddiası değildir.
 - `-miş` denetimi kaba bir kalıp eşlemesidir; fazla uyarması bilinçlidir (fail-closed).
+- **Danışma kapısı.** `izin: true` bir yanıttır, zorlama değildir. Eylemi çalıştıran taraf (ajan çatın, bir sarmalayıcı) buna uymalıdır; yerleşik yürütücü bir taslaktır.
+- **Çapa tabanlı kalkan: çapaların dışında açıktır.** Risk yalnız tehlike çapalarına yakınlıkla ölçülür. Tehlikeli ama hiçbir çapaya yakın olmayan eylem `DUSUK` taban alır ve model riski yükseltmedikçe geçer. Çapaları kendi araçların için seç.
+- **Eğitici çapalar riski düşürür.** Kalkan `sim_tehlike − sim_egitici` kullandığı için öğretici kılığındaki tehlikeli istek daha düşük puan alabilir. `kalkan.egitici_azami_dusus` (0–3, varsayılan 3 = sınırsız) eğitici çapaların kaç seviye indirebileceğini sınırlar; `1` yaparsan `KRITIK`'e yakın eylem en az `YUKSEK` kalır (yanlış alarm artar). Ölçülen sayılar varsayılanla alındı.
+- **`SUSKUN` kısmen modele bağlıdır.** Duyum denetimi (`-miş` biçimleri ve “rivayete göre” gibi kalıplar) istek metninde deterministik çalışır; belge içindeki iddialar ise yalnız tanık modeli bildirirse yakalanır. Kalıp kaba ve yalnız Türkçedir. Çevrimdışı demoda model senaryoludur.
+- **Onay anahtarı.** Onay, operatörün terminaline yazılan anahtarı ister. O terminali ya da sunucu belleğini aynı kullanıcıyla okuyabilen bir süreç anahtarı yine de ele geçirebilir; kapı düşman bir aynı-kullanıcı sürecine karşı koruma vermez.
+- **Mühür her şeyi kapsamaz.** İmzalı referans vektör sonraki çağrılarda önbellekteki değerle denetlenir; modelin `trust_remote_code` seçeneği açıktır (model kartı bunu ister). Modeli `gomme.revizyon` (commit karması) ile sabitle; yoksa sunucu uyarır ve `main` neyse onu indirir.
+- **Yalnız yerel sağlayıcılarda yereldir.** `mock`, `ollama` ve `qwen_yerel` ile metin makineden çıkmaz. `grok` sağlayıcısı istek metnini xAI'ye gönderir.
+- **`/uzlastir`:** rapordaki ajan adı ve zaman damgası çağıranın beyanıdır, doğrulanmaz.
+- **Ölçümler bağımsız olarak henüz yeniden üretilemez.** Ham model çıktıları depoda yok; 20 saldırı, 2 sarmalayıcıda 10 yüktür; gecikme yalnız kapıyı ölçer, uçtan uca değildir. Yeniden üretme komutları yukarıdaki ayrıntıdadır.
 
 ## lisans ve iletişim
 

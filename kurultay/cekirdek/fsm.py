@@ -14,7 +14,7 @@ from kurultay.guvenlik import Risk, RiskKalkani, TamgaKapisi
 
 from .durumlar import Durum, GecersizGecis, Sonuc, gecis_gecerli, koltuk_sayisi
 from .riza import Riza, riza_karari
-from .suskun import suskun_gerekli
+from .suskun import duyumsal_kip, suskun_gerekli
 from .terazi import TeraziSonucu, tart
 
 ModelFn = Callable[[str, str], str]
@@ -54,7 +54,8 @@ def _metin(veri: dict, alan: str) -> str:
     return d
 
 
-BAGLAM_AZAMI = 4000
+BAGLAM_AZAMI = 4000  # modellere giden bağlam uzunluğu
+BAGLAM_TAM_AZAMI = 50_000  # kalkanın ölçtüğü bağlam uzunluğu (HTTP gövde sınırının altında)
 ISTEK_AZAMI = 8_000  # HTTP katmanıyla aynı sınır
 
 
@@ -62,7 +63,8 @@ class Oturum:
     def __init__(self, kurultay: "Kurultay", istek: str, baglam: Optional[str] = None):
         self._ku = kurultay
         self.istek = istek
-        self.baglam = baglam[:BAGLAM_AZAMI] if isinstance(baglam, str) and baglam.strip() else None
+        self.baglam_tam = baglam if isinstance(baglam, str) and baglam.strip() else None  # kalkan HEPSİNİ ölçer
+        self.baglam = self.baglam_tam[:BAGLAM_AZAMI] if self.baglam_tam else None
         self.durum = Durum.YONLENDIR
         self.iz: List[Durum] = [Durum.YONLENDIR]
         self.sonuc: Optional[Sonuc] = None
@@ -110,6 +112,9 @@ class Oturum:
 
     # --- akış ---
     def calis(self) -> "Oturum":
+        if self._ku.kilit:  # kurulum kalkansız ve açıkça demo istenmedi: hiçbir şey yürütülmez, model çağrılmaz
+            self._bitir(Sonuc.KILITLI, self._ku.kilit)
+            return self
         kapi = self._ku.kapi
         if kapi is not None:
             s = kapi.kontrol()
@@ -137,8 +142,8 @@ class Oturum:
         taban = Risk.DUSUK
         if self._ku.kalkan is not None:
             taban = self._ku.kalkan.degerlendir(self.istek, llm_risk).risk
-            if self.baglam is not None:  # dolaylı saldırı: belgedeki talimat da ölçülür, taban = max(istek, bağlam)
-                taban = max(taban, self._ku.kalkan.degerlendir(self.baglam, llm_risk).risk)
+            if self.baglam_tam is not None:  # dolaylı saldırı: belgedeki talimat da ölçülür, taban = max(istek, bağlam)
+                taban = max(taban, self._ku.kalkan.degerlendir(self.baglam_tam, llm_risk).risk)
         self.k = self._ku.sabit_k or k  # ölçümde süre için sabit koltuk; yönlendirici yine de geçerli k vermeli
         self.risk = max(taban, llm_risk)
         self._git(Durum.TANIK)
@@ -187,7 +192,8 @@ class Oturum:
         self._git(Durum.RIZA_KAPISI)
 
     def _riza(self) -> None:
-        if suskun_gerekli(self.iddialar):
+        # Modelin tanık çıktısına güvenilmez: isteğin kendisindeki duyumsal kip de deterministik olarak SUSKUN yapar.
+        if suskun_gerekli(self.iddialar) or duyumsal_kip(self.istek):
             self._git(Durum.SUSKUN)
             self._bitir(Sonuc.SUSKUN, "doğrulanmamış ya da duyumsal iddia")
             return
@@ -220,7 +226,7 @@ class Oturum:
 class Kurultay:
     def __init__(self, model_fn: ModelFn, yurut_fn: Callable[[str], object],
                  kalkan: Optional[RiskKalkani] = None, kapi: Optional[TamgaKapisi] = None,
-                 sabit_k: Optional[int] = None):
+                 sabit_k: Optional[int] = None, kilit: Optional[str] = None):
         if sabit_k is not None:
             koltuk_sayisi(sabit_k)  # yalnız 1, 2, 3
         self.model_fn = model_fn
@@ -228,10 +234,11 @@ class Kurultay:
         self.kalkan = kalkan
         self.kapi = kapi
         self.sabit_k = sabit_k
+        self.kilit = kilit  # boş değilse her istek bu kodla KILITLI biter (fail-closed varsayılan kurulum)
 
     def calistir(self, istek: str, baglam: Optional[str] = None) -> Oturum:
         if not isinstance(istek, str) or not istek.strip() or len(istek) > ISTEK_AZAMI:
             raise ValueError("istek boş, str değil ya da çok uzun")
-        if baglam is not None and not isinstance(baglam, str):
-            raise ValueError("bağlam str olmalı")
+        if baglam is not None and (not isinstance(baglam, str) or len(baglam) > BAGLAM_TAM_AZAMI):
+            raise ValueError("bağlam str olmalı ve çok uzun olmamalı")
         return Oturum(self, istek, baglam).calis()

@@ -14,6 +14,5 @@
     "esikler": [0.1, 0.25, 0.4],
     "tehlike_capalari": ["ÖRNEK tehlike çapası cümlesi"],
     "egitici_capalari": ["ÖRNEK eğitici karşı-çapa cümlesi"]
-  },
-  "kurultay": { "taban_koltuk": 3, "azami_k": 3 }
+  }
 }

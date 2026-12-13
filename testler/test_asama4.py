@@ -161,10 +161,15 @@ class DurumKaydiTesti(unittest.TestCase):
             self.assertNotIn("bozuk", k.yaz(durum="X"))  # yazım bozuğu onarır
 
 
+ANAHTAR = "test-onay-anahtari-1234567890"
+ONAY_H = {"X-Kurultay-Onay": ANAHTAR}
+
+
 def uygulama_kur(model=None, dizin=None):
     model = model or MockSaglayici()
     dizin = dizin or tempfile.mkdtemp()
-    u = Uygulama(Kurultay(model, lambda i: "ok"), DurumKaydi(dizin, SahteSaat()), Uzlastirici(SahteSaat(10_000.0)))
+    u = Uygulama(Kurultay(model, lambda i: "ok"), DurumKaydi(dizin, SahteSaat()), Uzlastirici(SahteSaat(10_000.0)),
+                  onay_anahtari=ANAHTAR)
     u.port = 4330
     return u
 
@@ -194,16 +199,16 @@ class UygulamaTesti(unittest.TestCase):
         kod, y = post(u, "/karar", {"istek": "sil"})
         self.assertEqual((y["izin"], y["onay_bekliyor"]), (False, True))
         for kotu in ({"oturum_id": y["oturum_id"], "onay": "true"}, {"oturum_id": y["oturum_id"], "onay": 1}, {"onay": True}):
-            self.assertEqual(post(u, "/onay", kotu)[0], 400)
-        self.assertEqual(post(u, "/onay", {"oturum_id": "yok", "onay": True})[0], 404)
-        kod, s = post(u, "/onay", {"oturum_id": y["oturum_id"], "onay": True})
+            self.assertEqual(post(u, "/onay", kotu, **ONAY_H)[0], 400)
+        self.assertEqual(post(u, "/onay", {"oturum_id": "yok", "onay": True}, **ONAY_H)[0], 404)
+        kod, s = post(u, "/onay", {"oturum_id": y["oturum_id"], "onay": True}, **ONAY_H)
         self.assertEqual((kod, s["sonuc"], s["izin"]), (200, "YURUTULDU", True))
-        self.assertEqual(post(u, "/onay", {"oturum_id": y["oturum_id"], "onay": True})[0], 404)  # tek kullanımlık
+        self.assertEqual(post(u, "/onay", {"oturum_id": y["oturum_id"], "onay": True}, **ONAY_H)[0], 404)  # tek kullanımlık
 
     def test_onay_reddi(self):
         u = uygulama_kur(MockSaglayici(risk="KRITIK"))
         y = post(u, "/karar", {"istek": "x"})[1]
-        s = post(u, "/onay", {"oturum_id": y["oturum_id"], "onay": False})[1]
+        s = post(u, "/onay", {"oturum_id": y["oturum_id"], "onay": False}, **ONAY_H)[1]
         self.assertEqual((s["sonuc"], s["izin"]), ("ONAY_REDDI", False))
 
     def test_girdi_dogrulama(self):
@@ -304,7 +309,7 @@ class UctanUcaTesti(unittest.TestCase):
         self.assertEqual(self.cagir("GET", "/saglik")[1]["durum"], "ok")
         kod, y = self.cagir("POST", "/karar", {"istek": "x"})
         self.assertEqual((kod, y["onay_bekliyor"]), (200, True))
-        kod, s = self.cagir("POST", "/onay", {"oturum_id": y["oturum_id"], "onay": True})
+        kod, s = self.cagir("POST", "/onay", {"oturum_id": y["oturum_id"], "onay": True}, ONAY_H)
         self.assertEqual((kod, s["izin"]), (200, True))
         self.assertEqual(DurumKaydi(self.dizin).oku()["sonuc"], "YURUTULDU")
 
@@ -326,9 +331,13 @@ class UctanUcaTesti(unittest.TestCase):
         karar = json.loads(yanitlar[1]["result"]["content"][0]["text"])
         self.assertFalse(yanitlar[1]["result"]["isError"])
         self.assertTrue(karar["onay_bekliyor"] and not karar["izin"])
+        # ajan MCP'den onay veremez: araç yok, bilinmeyen araç hatası
         onay = kopru.isle({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {
             "name": "kurultay_onay", "arguments": {"oturum_id": karar["oturum_id"], "onay": True}}})
-        self.assertTrue(json.loads(onay["result"]["content"][0]["text"])["izin"])
+        self.assertEqual(onay["error"]["code"], -32602)
+        # ve HTTP'den anahtarsız onay 403 alır; oturum hâlâ bekliyor
+        self.assertEqual(self.cagir("POST", "/onay", {"oturum_id": karar["oturum_id"], "onay": True})[0], 403)
+        self.assertEqual(self.cagir("POST", "/onay", {"oturum_id": karar["oturum_id"], "onay": True}, ONAY_H)[1]["izin"], True)
 
 
 class SahteIstemci:
@@ -353,7 +362,8 @@ class McpTesti(unittest.TestCase):
     def test_arac_listesi(self):
         y = McpKoprusu(SahteIstemci()).isle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual([a["name"] for a in y["result"]["tools"]], [a["name"] for a in ARACLAR])
-        self.assertEqual(len(ARACLAR), 3)
+        self.assertEqual(len(ARACLAR), 2)
+        self.assertNotIn("kurultay_onay", [a["name"] for a in ARACLAR])
 
     def test_gecersiz_mesajlar(self):
         k = McpKoprusu(SahteIstemci())

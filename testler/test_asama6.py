@@ -316,7 +316,7 @@ class BilgeGommeTesti(unittest.TestCase):
 # ---------------------------------------------------------------- 6c: tamga_zorunlu açılış
 def ayar_olustur(**ek):
     a = {"saglayici": {"ad": "mock"}, "gomme": {"ad": "yok"},
-         "guvenlik": {"tamga_zorunlu": True}, "kalkan": {"etkin": False}}
+         "guvenlik": {"tamga_zorunlu": True, "kalkansiz_demo": True}, "kalkan": {"etkin": False}}
     a.update(ek)
     return a
 
