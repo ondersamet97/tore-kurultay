@@ -1,0 +1,10 @@
+{
+  "_not": "Claude Desktop (claude_desktop_config.json) ya da Claude Code için örnek. Yolu kendi klasörünle değiştir. Önce yerel sunucu çalışmalı.",
+  "mcpServers": {
+    "kurultay": {
+      "command": "python3",
+      "args": ["-m", "kurultay.mcp"],
+      "env": { "PYTHONPATH": "/MUTLAK/YOL/kurultay_v021", "KURULTAY_URL": "http://127.0.0.1:4330" }
+    }
+  }
+}

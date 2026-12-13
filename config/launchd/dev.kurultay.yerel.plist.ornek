@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  ŞABLON: bu dosya yüklenmez, yalnız örnektir.
+  Kullanmak için: iki yer tutucuyu kendi yollarınla değiştir, .ornek uzantısını at,
+  ~/Library/LaunchAgents/ altına kopyala ve kendin yükle (launchctl bootstrap).
+  Yer tutucular: /MUTLAK/YOL/python3  ve  /MUTLAK/YOL/kurultay_v021
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>dev.kurultay.yerel</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/MUTLAK/YOL/python3</string>
+    <string>-m</string>
+    <string>kurultay.sunucu</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/MUTLAK/YOL/kurultay_v021</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PYTHONPATH</key>
+    <string>/MUTLAK/YOL/kurultay_v021</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/MUTLAK/YOL/kurultay_v021/durum/kurultay.log</string>
+  <key>StandardErrorPath</key>
+  <string>/MUTLAK/YOL/kurultay_v021/durum/kurultay.log</string>
+</dict>
+</plist>
