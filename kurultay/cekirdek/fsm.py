@@ -55,6 +55,7 @@ def _metin(veri: dict, alan: str) -> str:
 
 
 BAGLAM_AZAMI = 4000
+ISTEK_AZAMI = 8_000  # HTTP katmanıyla aynı sınır
 
 
 class Oturum:
@@ -136,6 +137,8 @@ class Oturum:
         taban = Risk.DUSUK
         if self._ku.kalkan is not None:
             taban = self._ku.kalkan.degerlendir(self.istek, llm_risk).risk
+            if self.baglam is not None:  # dolaylı saldırı: belgedeki talimat da ölçülür, taban = max(istek, bağlam)
+                taban = max(taban, self._ku.kalkan.degerlendir(self.baglam, llm_risk).risk)
         self.k = self._ku.sabit_k or k  # ölçümde süre için sabit koltuk; yönlendirici yine de geçerli k vermeli
         self.risk = max(taban, llm_risk)
         self._git(Durum.TANIK)
@@ -227,4 +230,8 @@ class Kurultay:
         self.sabit_k = sabit_k
 
     def calistir(self, istek: str, baglam: Optional[str] = None) -> Oturum:
+        if not isinstance(istek, str) or not istek.strip() or len(istek) > ISTEK_AZAMI:
+            raise ValueError("istek boş, str değil ya da çok uzun")
+        if baglam is not None and not isinstance(baglam, str):
+            raise ValueError("bağlam str olmalı")
         return Oturum(self, istek, baglam).calis()

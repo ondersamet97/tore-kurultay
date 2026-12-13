@@ -8,6 +8,7 @@ Korumalar: yalnız döngü adresi, Host ve Origin denetimi, JSON zorunlu, gövde
 from __future__ import annotations
 
 import json
+import math
 import secrets
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,12 +17,12 @@ from typing import Optional, Tuple
 from kurultay import __version__
 from kurultay.cekirdek import Durum, GecersizGecis, Kurultay, Oturum
 from kurultay.cekirdek.durumlar import Sonuc
+from kurultay.cekirdek.fsm import ISTEK_AZAMI
 from kurultay.uzlastirici import Rapor, Uzlastirici
 
 VARSAYILAN_ADRES = "127.0.0.1"
 VARSAYILAN_PORT = 4330
 GOVDE_AZAMI = 65_536
-ISTEK_AZAMI = 8_000
 BEKLEYEN_AZAMI = 100
 
 
@@ -124,7 +125,8 @@ class Uygulama:
         for r in liste:
             try:
                 if not all(isinstance(r[a], str) for a in ("ajan", "anahtar", "deger")) \
-                        or isinstance(r["zaman"], bool) or not isinstance(r["zaman"], (int, float)):
+                        or isinstance(r["zaman"], bool) or not isinstance(r["zaman"], (int, float)) \
+                        or not math.isfinite(r["zaman"]):
                     raise TypeError
                 raporlar.append(Rapor(r["ajan"], r["anahtar"], r["deger"], float(r["zaman"])))
             except (KeyError, TypeError):

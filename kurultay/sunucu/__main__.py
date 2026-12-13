@@ -53,7 +53,10 @@ def kur(ayar: dict, durum_dizini: Path, kalkan=None, kapi=None, http_fn=None, ko
     if gomme_fn is None and gomme_ayar.get("ad") == "bilge":
         gomme_fn = BilgeGomme(gomme_ayar.get("model", VARSAYILAN_MODEL),
                               cevrimdisi=bool(gomme_ayar.get("cevrimdisi", False)))
-    if guvenlik.get("tamga_zorunlu") and kapi is None:
+    zorunlu = guvenlik.get("tamga_zorunlu", False)
+    if not isinstance(zorunlu, bool):
+        raise SystemExit("guvenlik.tamga_zorunlu true ya da false olmalı (sunucu başlatılmadı)")
+    if zorunlu and kapi is None:
         kapi = kapi_kur(guvenlik, gomme_ayar, kok, gomme_fn, dogrula_fn)
     if kapi is not None:
         s = kapi.kontrol()

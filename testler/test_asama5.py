@@ -26,7 +26,11 @@ class BelgeTesti(unittest.TestCase):
                 self.assertIn(parca, self.readme)
 
     def test_readme_dogruluk_sayisi_iddia_etmez(self):
-        self.assertNotRegex(self.readme.lower(), r"recall|f1|%\s*\d|\d+\s*ms")
+        # Sayılar yalnız "Gerçek ölçüm" alt bölümünde, uyarılarıyla birlikte olabilir (Aşama 8).
+        a = self.readme.index("### Gerçek ölçüm")
+        b = self.readme.index("## Kırmayı dene")
+        digeri = self.readme[:a] + self.readme[b:]
+        self.assertNotRegex(digeri.lower(), r"recall|f1|%\s*\d|\d+\s*ms")
 
     def test_manuel_kurulum_uc_dosyayi_anlatir(self):
         for ad in ("kurucu_genel.pub", "kurucu.tamga", "config/kalkan.yerel.json", "anahtarlar/"):

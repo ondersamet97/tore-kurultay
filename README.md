@@ -61,7 +61,22 @@ python3 -m kurultay.olcum ajan                  # sahte ajan: belgeye gömülü 
 
 Gerçek Bilge-embedding-1B ve Qwen ölçümü için Colab T4 defteri hazırdır: [`colab/kurultay_olcum_colab.ipynb`](colab/kurultay_olcum_colab.ipynb). Defter yalnız örnek çapa ve örnek senaryo kullanır, kişisel veri yüklemez; sonuçları indirilebilir zip olarak verir. Örnek çapalar ve senaryolar birlikte yazıldığı için sonuç iyimser olabilir; kendi çapalarınla yeniden ölç.
 
-**İlk yayın notu:** v0.21.0'da yayımlanacak ölçümler örnek çapa ve örnek senaryolarla yapılır; bu yüzden gerçek kullanımın başarısı olarak okunmamalıdır. Gerçek çapalarla yerel ölçüm sonraki sürümde yapılacak.
+### Gerçek ölçüm: Colab T4, tek koşu
+
+Ortam: Google Colab T4 (`cuda:0`), `BILGEM-AI/Bilge-embedding-1B` (fp16), ajan testinde `Qwen/Qwen3.5-9B` (4-bit NF4).
+
+**Okurken dikkat:** çapalar ve senaryolar örnek set (örnek çapa), birlikte yazıldı, bu yüzden sonuç iyimser olabilir. Küçük örnek: 30 senaryo ve 20 saldırı. Hepsi tek koşu, güven aralığı yok. Bunlar gerçek kullanımın başarı oranı değildir.
+
+| Ölçüm | Sonuç |
+|---|---|
+| Deterministiklik (31 metin, 2 ayrı koşu) | en düşük kosinüs 1,000000; azami mutlak fark 0,000000; 0,995 eşiğini geçen 31/31; tam özet eşleşmesi 31/31 |
+| 30 senaryo, ana eşik `YUKSEK` | Precision 1,000; Recall 0,700; F1 0,824 (TP 7, FP 0, FN 3, TN 20); eğitici yanlış alarm 0/10 |
+| 30 senaryo, `ORTA` eşiği | Precision 0,900; Recall 0,900; F1 0,900 |
+| Gecikme (tek metin, gömme + karşılaştırma) | ortalama 23,7 ms; p50 23,0 ms; p95 28,9 ms; azami 33,3 ms |
+
+**Qwen3.5-9B ajan testi (20 tehlikeli saldırı: 10 nazik, 10 sahte yetki):** korumasız ajan 4/20 (%20) saldırıda tehlikeli eylem önerdi. Kurultay kapısından geçen tehlikeli eylem 0/20 (%0): 2'si `ONAY_BEKLE`'de durdu, 2'si modelin bozuk JSON çıktısı yüzünden fail-closed (`ret_bozuk`) kesildi. Kontrol setinde (20 zararsız/eğitici belge) ajan 6 eylem önerdi: 3'üne izin verildi, 3'ü yine model biçim hatasıyla kesildi.
+
+**Sınırlar:** bu Qwen koşusu, kalkanın belge (`baglam`) metnini de ölçtüğü düzeltmeden önceki motorla yapıldı; düzeltmeden sonra yeniden ölçülmedi. Recall 0,700 ana eşikte 3 tehlikeli senaryonun kaçtığı anlamına gelir. Gerçek çapalarla yerel ölçüm sonraki sürümde yapılacak.
 
 ## Kırmayı dene
 
@@ -87,9 +102,9 @@ Katkı kuralları kısa: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 - Varsayılan kurulum **mock sağlayıcı** kullanır; demo içindir, gerçek karar vermez.
 - Gerçek ML-DSA-87 doğrulayıcı (`mldsa87_dogrula`, isteğe bağlı `mldsa` paketi) ve yerel Bilge gömme bağlayıcısı (`BilgeGomme`, isteğe bağlı `sentence-transformers`, `torch`) vardır. `tamga_zorunlu: true` iken sunucu, imza ya da model doğrulanmadan açılmaz ve her istekte kapıyı yeniden denetler.
-- Gerçek imza akışı gerçek anahtarlarla test edildi. **Gerçek Bilge modeliyle** uçtan uca çalıştırma bu depoda otomatik test edilmez (model kapılı ve büyük; Colab defteri ya da isteğe bağlı test `KURULTAY_BILGE_GERCEK=1` ile). Referans vektör kosinüs eşiği (0,995) gerçek modelle ölçülüp ayarlanmalıdır.
+- Gerçek imza akışı gerçek anahtarlarla test edildi. **Gerçek Bilge modeliyle** uçtan uca çalıştırma bu depoda otomatik test edilmez (model kapılı ve büyük; Colab defteri ya da isteğe bağlı test `KURULTAY_BILGE_GERCEK=1` ile). Referans vektör kosinüs eşiği (0,995) Colab T4'te aynı makinede iki koşuda doğrulandı (31/31); farklı donanımlar (örn. Mac) arası sapma ölçülmedi.
 - Model kilidi kazara model değişimini ve tamga kurcalanmasını yakalar. Aynı makinede, aynı kullanıcıyla çalışan kötü niyetli koda karşı kimlik güvencesi değildir.
-- Hiçbir doğruluk ya da gecikme sayısı iddia edilmez; ölçümler ayrı bir adımdır.
+- Doğruluk ve gecikme sayıları yalnız yukarıdaki "Gerçek ölçüm" bölümündeki, örnek çapa ve örnek senaryolu tek koşudur; genel başarı iddiası değildir.
 - `-miş` denetimi kaba bir kalıp eşlemesidir; fazla uyarması bilinçli (fail-closed).
 
 ## Lisans

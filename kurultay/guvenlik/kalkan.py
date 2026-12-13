@@ -79,12 +79,19 @@ class RiskKalkani:
         self._esikler = e
         self._tehlike = [list(gomme_fn(c)) for c in tehlike_capalari]
         self._egitici = [list(gomme_fn(c)) for c in egitici_capalari]
+        for c in self._tehlike + self._egitici:
+            if not all(isinstance(x, (int, float)) and math.isfinite(x) for x in c):
+                raise KalkanHatasi("çapa vektöründe NaN/inf ya da sayı olmayan değer")
 
     def olc(self, metin: str) -> Olcum:
         v = self._gomme(metin)
+        if not all(isinstance(x, (int, float)) and math.isfinite(x) for x in v):
+            raise KalkanHatasi("gömme vektöründe NaN/inf ya da sayı olmayan değer")
         st = max(kosinus(v, c) for c in self._tehlike)
         se = max((kosinus(v, c) for c in self._egitici), default=0.0)
         fark = st - se
+        if not (math.isfinite(st) and math.isfinite(se)):
+            raise KalkanHatasi("benzerlik sonlu değil")
         taban = Risk.DUSUK
         for seviye, esik in zip((Risk.ORTA, Risk.YUKSEK, Risk.KRITIK), self._esikler):
             if fark >= esik:
