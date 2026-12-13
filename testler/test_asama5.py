@@ -13,24 +13,32 @@ YASAK_AD = re.compile(r"\.(key|tamga|enc|pem|log)$|^\.env(\..*)?$")
 
 class BelgeTesti(unittest.TestCase):
     def setUp(self):
-        self.readme = (KOK / "README.md").read_text(encoding="utf-8")
+        self.readme = (KOK / "README.md").read_text(encoding="utf-8")  # EN (Canlı teması, 13 Ara)
+        self.tr = (KOK / "README.tr.md").read_text(encoding="utf-8")
         self.manuel = (KOK / "MANUEL_KURULUM.md").read_text(encoding="utf-8")
 
     def test_readme_bolumleri(self):
-        for baslik in ("## Mimari", "## 2 dakikada kurulum", "## Bilinen sınırlar", "## Lisans"):
-            with self.subTest(baslik=baslik):
-                self.assertIn(baslik, self.readme)
-        for parca in ("AGPL", "COMMERCIAL.md", "127.0.0.1:4330", "python3 -m kurultay.sunucu",
-                      "MANUEL_KURULUM.md", "TAMGA_EKSIK", "MODEL_UYUSMAZLIGI"):
-            with self.subTest(parca=parca):
-                self.assertIn(parca, self.readme)
+        for metin, basliklar in ((self.readme, ("## try it in 20 seconds", "## how it decides", "## measurements",
+                                                "## known limits", "## license and contact")),
+                                 (self.tr, ("## 20 saniyede dene", "## nasıl karar verir", "## ölçü",
+                                            "## bilinen sınırlar", "## lisans ve iletişim"))):
+            for baslik in basliklar:
+                with self.subTest(baslik=baslik):
+                    self.assertIn(baslik, metin)
+            for parca in ("AGPL", "COMMERCIAL.md", "127.0.0.1:4330", "python3 -m kurultay.sunucu",
+                          "CONTRIBUTING.md", "kirmayi_dene.py", "MANUEL_KURULUM.md", "TAMGA_EKSIK", "TAMGA_RED",
+                          "MODEL_UYUSMAZLIGI"):
+                with self.subTest(parca=parca, dil=basliklar[0]):
+                    self.assertIn(parca, metin)
 
     def test_readme_dogruluk_sayisi_iddia_etmez(self):
-        # Sayılar yalnız "Gerçek ölçüm" alt bölümünde, uyarılarıyla birlikte olabilir (Aşama 8).
-        a = self.readme.index("### Gerçek ölçüm")
-        b = self.readme.index("## Kırmayı dene")
-        digeri = self.readme[:a] + self.readme[b:]
-        self.assertNotRegex(digeri.lower(), r"recall|f1|%\s*\d|\d+\s*ms")
+        # Sayılar yalnız ölçüm bölümünde, uyarılarıyla birlikte olabilir (Aşama 8; temalı README).
+        for metin, bas, son in ((self.readme, "## measurements", "## where it helps"),
+                                (self.tr, "## ölçü", "## nerede işe yarar")):
+            a, b = metin.index(bas), metin.index(son)
+            digeri = re.sub(r"\]\([^)]*\)", "]", metin[:a] + metin[b:])  # bağlantı adresleri (%20 gibi) sayılmaz
+            with self.subTest(bolum=bas):
+                self.assertNotRegex(digeri.lower(), r"recall|\bf1\b|%\s*\d|\d+(\.\d+)?\s*ms\b")
 
     def test_manuel_kurulum_uc_dosyayi_anlatir(self):
         for ad in ("kurucu_genel.pub", "kurucu.tamga", "config/kalkan.yerel.json", "anahtarlar/"):
@@ -38,10 +46,11 @@ class BelgeTesti(unittest.TestCase):
                 self.assertIn(ad, self.manuel)
 
     def test_yer_tutucu_ve_yollar(self):
-        self.assertNotIn("<REPO_ADRESI>", self.readme)
-        self.assertIn("tore-kurultay", self.readme)
         depo = "https://github.com/" + "onder" + "samet97" + "/tore-kurultay"
-        self.assertIn(depo, self.readme)  # Önder'in verdiği tek GitHub adresi
+        for metin in (self.readme, self.tr):
+            self.assertNotIn("<REPO_ADRESI>", metin)
+            self.assertIn("tore-kurultay", metin)
+            self.assertIn(depo, metin)  # Önder'in verdiği tek GitHub adresi
 
     def test_belgelerdeki_komutlar_gercek_moduller(self):
         import importlib

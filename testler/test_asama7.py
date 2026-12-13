@@ -452,12 +452,14 @@ class KirmayiDeneTesti(unittest.TestCase):
 
 class BelgeTesti(unittest.TestCase):
     def test_iletisim_ve_notlar(self):
-        for ad in ("README.md", "COMMERCIAL.md"):
+        TR = "Yalnızca Türkçe veya basit İngilizce yazılmış e-postalar kabul edilir."
+        EN = "Please write in Turkish or plain/simple English only."
+        for ad, notlar in (("README.md", (EN,)), ("README.tr.md", (TR,)), ("COMMERCIAL.md", (TR, EN))):
             m = (KOK / ad).read_text(encoding="utf-8")
             with self.subTest(dosya=ad):
                 self.assertIn(IRTIBAT, m)
-                self.assertIn("Yalnızca Türkçe veya basit İngilizce yazılmış e-postalar kabul edilir.", m)
-                self.assertIn("Please write in Turkish or plain/simple English only.", m)
+                for n in notlar:
+                    self.assertIn(n, m)
 
     def test_katki_notu(self):
         m = (KOK / "CONTRIBUTING.md").read_text(encoding="utf-8")
@@ -466,10 +468,12 @@ class BelgeTesti(unittest.TestCase):
         self.assertIn("CONTRIBUTING.md", (KOK / "COMMERCIAL.md").read_text(encoding="utf-8"))
 
     def test_readme_ornek_capa_dürüstlüğü(self):
-        m = (KOK / "README.md").read_text(encoding="utf-8").lower()
-        self.assertIn("örnek", m)
-        self.assertIn("colab", m)
-        self.assertIn("tek koşu", m)
+        for ad, anahtarlar in (("README.md", ("example", "colab", "single run")),
+                               ("README.tr.md", ("örnek", "colab", "tek koşu"))):
+            m = (KOK / ad).read_text(encoding="utf-8").lower()
+            for a in anahtarlar:
+                with self.subTest(dosya=ad, anahtar=a):
+                    self.assertIn(a, m)
 
 
 if __name__ == "__main__":
