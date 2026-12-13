@@ -410,7 +410,8 @@ class SablonTesti(unittest.TestCase):
     def test_ornek_config_saglayici_mock_ve_tamga_kapali_demo(self):
         v = kalkan_ayarlari_yukle(KOK / "config")
         self.assertEqual(v["saglayici"]["ad"], "mock")
-        self.assertNotIn("anahtar", json.dumps(v).lower().replace("anahtar_ortam", ""))
+        for deger in json.dumps(v).split('"'):
+            self.assertNotRegex(deger, r"[0-9a-fA-F]{32,}")  # ham anahtar/özet gibi uzun hex yok
 
 
 if __name__ == "__main__":

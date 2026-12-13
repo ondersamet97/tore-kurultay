@@ -62,7 +62,13 @@ class Uygulama:
             return 403, {"hata": "origin_reddedildi"}
         if yontem == "GET":
             if yol == "/saglik":
-                return 200, {"durum": "ok", "surum": __version__}
+                kapi = self.kurultay.kapi
+                tamga = None
+                if kapi is not None:
+                    sonuc = kapi.kontrol()
+                    tamga = "acik" if sonuc.gecti else sonuc.kod
+                return 200, {"durum": "ok", "surum": __version__, "tamga": tamga,
+                             "kalkan": self.kurultay.kalkan is not None}
             if yol == "/nerede_kaldim":
                 return 200, self.kayit.oku()
             return 404, {"hata": "yok"}

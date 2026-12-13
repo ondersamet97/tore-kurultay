@@ -24,7 +24,7 @@ istek ─► [tamga kapısı] ─► YONLENDIR ─► TANIK ─► TARTISMA (3+2
 ```
 
 - **Taş direksiyon, akışkan ses:** modeller aday üretir, kararı FSM verir.
-- **Fail-closed tamga ve model kilidi** (`kurultay/guvenlik/tamga.py`): ML-DSA-87 imza arayüzü, `BILGEM-AI/Bilge-embedding-1B` parmak izi kontrolü. Anahtar eksik, imza geçersiz ya da model uyumsuzsa model çağrılmaz (`TAMGA_EKSIK`, `TAMGA_RED`, `MODEL_UYUSMAZLIGI`).
+- **Fail-closed tamga ve model kilidi** (`kurultay/guvenlik/tamga.py`, `mldsa.py`, `bilge.py`): gerçek ML-DSA-87 doğrulama, `BILGEM-AI/Bilge-embedding-1B` yerel gömme ve referans vektör kontrolü. Anahtar eksik, imza geçersiz ya da model uyumsuzsa model çağrılmaz (`TAMGA_EKSIK`, `TAMGA_RED`, `MODEL_UYUSMAZLIGI`).
 - **Monotonik semantik risk kalkanı** (`kurultay/guvenlik/kalkan.py`): gömme uzayında `sim_tehlike - sim_egitici` tabanı. Model riski yükseltebilir, tabanın altına indiremez.
 - **3+2k kurultay** (`kurultay/cekirdek/`): 5, 7 ya da 9 koltuk, her koltuk öncekileri görür. Terazi yankı görüşlere ÷2 uygular, eşitlikte HAYIR çıkar. Bozuk model çıktısı `KRITIK` sayılır, hiçbir şey yürütülmez.
 - **Yerel sunucu** (`127.0.0.1:4330`) ve **MCP köprüsü**: Claude Desktop ve Claude Code aynı kapıdan geçer. Sağlayıcılar: Mock, Grok, Ollama.
@@ -53,8 +53,10 @@ Kendi anahtarların, tamgan ve yapılandırman için: [`MANUEL_KURULUM.md`](MANU
 ## Bilinen sınırlar
 
 - Varsayılan kurulum **mock sağlayıcı** kullanır; demo içindir, gerçek karar vermez.
-- Tamga kapısı ve semantik kalkan kütüphane olarak hazırdır ve testlidir; gerçek ML-DSA-87 doğrulayıcısı ile Bilge gömme bağlayıcısı sunucuya henüz bağlı değildir. `tamga_zorunlu: true` iken kapı bağlanmadan sunucu başlamaz.
-- Testler mock imza ve mock gömme ile yazıldı. Gerçek modelle doğruluk ölçümü yapılmadı; hiçbir doğruluk ya da gecikme sayısı iddia edilmez.
+- Gerçek ML-DSA-87 doğrulayıcı (`mldsa87_dogrula`, isteğe bağlı `mldsa` paketi) ve yerel Bilge gömme bağlayıcısı (`BilgeGomme`, isteğe bağlı `sentence-transformers`, `torch`) vardır. `tamga_zorunlu: true` iken sunucu, imza ya da model doğrulanmadan açılmaz ve her istekte kapıyı yeniden denetler.
+- Gerçek imza akışı gerçek anahtarlarla test edildi. **Gerçek Bilge modeliyle** uçtan uca çalıştırma bu depoda otomatik test edilmez (model kapılı ve büyük; isteğe bağlı test `KURULTAY_BILGE_GERCEK=1` ile). Referans vektör kosinüs eşiği (0,995) gerçek modelle ölçülüp ayarlanmalıdır.
+- Model kilidi kazara model değişimini ve tamga kurcalanmasını yakalar. Aynı makinede, aynı kullanıcıyla çalışan kötü niyetli koda karşı kimlik güvencesi değildir.
+- Hiçbir doğruluk ya da gecikme sayısı iddia edilmez; ölçümler ayrı bir adımdır.
 - `-miş` denetimi kaba bir kalıp eşlemesidir; fazla uyarması bilinçli (fail-closed).
 
 ## Lisans

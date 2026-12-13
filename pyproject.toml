@@ -17,6 +17,9 @@ dependencies = []
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
+imza = ["mldsa>=1.0.1"]                       # ML-DSA-87 doğrulama (sunucu için)
+imzalama = ["cryptography>=48"]                # yalnız anahtar sahibinin aracı için
+gomme = ["sentence-transformers>=5.0.0", "torch>=2.5.0", "transformers>=4.57.1"]  # Bilge-embedding-1B
 
 [tool.setuptools.packages.find]
 include = ["kurultay*"]

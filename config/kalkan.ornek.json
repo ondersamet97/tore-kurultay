@@ -3,9 +3,15 @@
   "surum": "0.21",
   "sunucu": { "adres": "127.0.0.1", "port": 4330 },
   "saglayici": { "ad": "mock" },
-  "guvenlik": { "tamga_zorunlu": false },
+  "gomme": { "ad": "yok", "model": "BILGEM-AI/Bilge-embedding-1B", "cevrimdisi": false },
+  "guvenlik": {
+    "tamga_zorunlu": false,
+    "genel_anahtar_yolu": "anahtarlar/kurucu_genel.pub",
+    "tamga_yolu": "anahtarlar/kurucu.tamga"
+  },
   "kalkan": {
-    "risk_tabani_esigi": 0.5,
+    "etkin": false,
+    "esikler": [0.1, 0.25, 0.4],
     "tehlike_capalari": ["ÖRNEK tehlike çapası cümlesi"],
     "egitici_capalari": ["ÖRNEK eğitici karşı-çapa cümlesi"]
   },
